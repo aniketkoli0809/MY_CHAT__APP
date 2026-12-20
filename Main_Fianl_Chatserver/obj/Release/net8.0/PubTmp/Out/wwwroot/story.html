@@ -1,0 +1,36 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Stories</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+body{margin:0;background:#000;color:#fff;font-family:Segoe UI,Arial}
+.container{padding:12px}
+.storyStrip{display:flex;gap:12px;overflow-x:auto;padding:12px;background:#111}
+.storyCircle{width:80px;height:80px;border-radius:50%;overflow:hidden;border:3px solid #25D366;flex:0 0 80px}
+.storyCircle img{width:100%;height:100%;object-fit:cover}
+.viewer{position:fixed;left:0;top:0;width:100%;height:100%;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.9);flex-direction:column}
+.viewer img{max-width:90%;max-height:80%;border-radius:8px}
+#progress{width:80%;height:6px;background:#333;margin-top:16px;border-radius:6px}
+#bar{height:100%;width:0%;background:#fff;border-radius:6px}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+</head>
+<body>
+<div class="container">
+  <h2>Stories</h2>
+  <div id="storyStrip" class="storyStrip"></div>
+</div>
+<div id="viewer" class="viewer"><img id="vimg"><div id="progress"><div id="bar"></div></div></div>
+<script>
+const username = localStorage.getItem('chat_user') || 'Anonymous';
+const connection = new signalR.HubConnectionBuilder().withUrl('http://localhost:5000/chat').build();
+let stories = [];
+connection.on('StoryList', s=>{ stories=s; render(); });
+function render(){ const strip=document.getElementById('storyStrip'); strip.innerHTML=''; stories.forEach((st,i)=>{ const d=document.createElement('div'); d.className='storyCircle'; d.innerHTML='<img src="'+st.imageUrl+'"/>'; d.onclick=()=>open(i); strip.appendChild(d); }); }
+function open(i){ const v=document.getElementById('viewer'); const img=document.getElementById('vimg'); const bar=document.getElementById('bar'); v.style.display='flex'; img.src=stories[i].imageUrl; bar.style.transition='none'; bar.style.width='0%'; setTimeout(()=>{ bar.style.transition='width 3s linear'; bar.style.width='100%'; },50); setTimeout(()=>{ v.style.display='none'; },3000); }
+connection.start().then(()=>connection.invoke('GetStories')).catch(e=>console.error(e));
+</script>
+</body>
+</html>

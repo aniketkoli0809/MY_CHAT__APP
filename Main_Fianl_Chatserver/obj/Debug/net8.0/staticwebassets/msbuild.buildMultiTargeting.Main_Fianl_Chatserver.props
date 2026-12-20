@@ -1,0 +1,3 @@
+﻿<Project>
+  <Import Project="..\build\Main_Fianl_Chatserver.props" />
+</Project>

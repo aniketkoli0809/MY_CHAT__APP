@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "Main_Fianl_Chatclient\\Main_Fianl_Chatclient.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "Main_Fianl_Chatserver\\Main_Fianl_Chatserver.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

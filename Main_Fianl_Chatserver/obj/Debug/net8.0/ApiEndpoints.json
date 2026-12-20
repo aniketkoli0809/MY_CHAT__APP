@@ -1,0 +1,278 @@
+[
+  {
+    "ContainingType": "Main_Fianl_Chatserver.Controllers.ContactController",
+    "Method": "Add",
+    "RelativePath": "api/Contact/add",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "Main_Fianl_Chatserver.Controllers.ContactRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Main_Fianl_Chatserver.Controllers.ContactController",
+    "Method": "Delete",
+    "RelativePath": "api/Contact/delete",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "Main_Fianl_Chatserver.Controllers.ContactRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Main_Fianl_Chatserver.Controllers.ContactController",
+    "Method": "GetContacts",
+    "RelativePath": "api/Contact/getContacts",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "ownerUsername",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Main_Fianl_Chatserver.Controlles.MessageController",
+    "Method": "Addmsg",
+    "RelativePath": "api/Message/add",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "message",
+        "Type": "Message",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Main_Fianl_Chatserver.Controlles.MessageController",
+    "Method": "GetMessages",
+    "RelativePath": "api/Message/get/{username}/{contact}",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "username",
+        "Type": "System.String",
+        "IsRequired": true
+      },
+      {
+        "Name": "contact",
+        "Type": "System.String",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "OtpController",
+    "Method": "Send",
+    "RelativePath": "api/Otp/send",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "req",
+        "Type": "Main_Fianl_Chatserver.Models.SendOtpRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "OtpController",
+    "Method": "Verify",
+    "RelativePath": "api/Otp/verify",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "req",
+        "Type": "Main_Fianl_Chatserver.Models.VerifyOtpRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Main_Fianl_Chatserver.Controllers.ProfileController",
+    "Method": "Get",
+    "RelativePath": "api/Profile/get",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "username",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Main_Fianl_Chatserver.Controllers.ProfileController",
+    "Method": "Save",
+    "RelativePath": "api/Profile/save",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "UserProfile",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Main_Fianl_Chatserver.Controllers.ProfileController",
+    "Method": "UploadProfileImage",
+    "RelativePath": "api/Profile/uploadProfileImage",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "UserProfile",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Main_Fianl_Chatserver.Controllers.SignupsController",
+    "Method": "Create",
+    "RelativePath": "api/Signups/Create",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "signup",
+        "Type": "Main_Fianl_Chatserver.Models.Signup",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Main_Fianl_Chatserver.Controllers.SignupsController",
+    "Method": "Check",
+    "RelativePath": "api/Signups/dbCheck",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Main_Fianl_Chatserver.Controllers.SignupsController",
+    "Method": "Login",
+    "RelativePath": "api/Signups/Login",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "model",
+        "Type": "Main_Fianl_Chatserver.Models.Login",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Main_Fianl_Chatserver.Controlles.StikerController",
+    "Method": "AddStiker",
+    "RelativePath": "api/stiker/add",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "stiker",
+        "Type": "Main_Fianl_Chatserver.Models.Stiker",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Main_Fianl_Chatserver.Controlles.StikerController",
+    "Method": "GetStikers",
+    "RelativePath": "api/stiker/get/{username}/{contact}",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "username",
+        "Type": "System.String",
+        "IsRequired": true
+      },
+      {
+        "Name": "contact",
+        "Type": "System.String",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Main_Fianl_Chatserver.Controllers.UserController",
+    "Method": "DeleteField",
+    "RelativePath": "api/User/delete",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "req",
+        "Type": "Main_Fianl_Chatserver.Controllers.UserController\u002BFieldRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Main_Fianl_Chatserver.Controllers.UserController",
+    "Method": "UpdateProfile",
+    "RelativePath": "api/User/update",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "req",
+        "Type": "Main_Fianl_Chatserver.Controllers.UserController\u002BFieldRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  }
+]

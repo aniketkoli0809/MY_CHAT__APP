@@ -1,0 +1,1354 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Chat App</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+
+<style>
+:root{
+  --bg-main:#0f172a;
+  --bg-sidebar:#111827;
+  --bg-chat:#020617;
+  --bg-card:#1f2933;
+  --primary:#4f46e5;
+  --text-main:#e5e7eb;
+  --text-muted:#9ca3af;
+  --border-soft:rgba(255,255,255,0.06);
+}
+
+/* ======================
+   GLOBAL
+====================== */
+html, body{
+  margin:0;
+  padding:0;
+  height:100%;
+  width:100%;
+  font-family:Segoe UI, Arial;
+  background:#e5e7eb;
+}
+body.light{
+  background:#f8fafc;
+}
+
+.app{
+  height:100vh;     /* 🔥 REQUIRED */
+  display:flex;
+  overflow:hidden;
+}
+
+/* ======================
+   LEFT ICON BAR
+====================== */
+.iconBar{
+  width:70px;
+  background:linear-gradient(180deg,#4f46e5,#6366f1);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:14px 0;
+  gap:18px;
+}
+
+.icon{
+  width:44px;
+  height:44px;
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  color:white;
+  transition:.2s;
+}
+
+.icon:hover{ background:rgba(255,255,255,0.25); }
+.icon.active{ background:rgba(255,255,255,0.35); }
+
+/* ======================
+   SIDEBAR
+====================== */
+.sidebar{
+  width:280px;
+  background:var(--bg-sidebar);
+  display:flex;
+  flex-direction:column;
+}
+
+.search{ padding:14px; }
+
+.search input{
+  width:100%;
+  padding:10px;
+  border-radius:10px;
+  border:none;
+  background:#020617;
+  color:white;
+}
+
+.userList{
+  flex:1;
+  overflow:auto;
+  padding:10px;
+}
+
+.userItem{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px;
+  border-radius:12px;
+  cursor:pointer;
+  color:var(--text-main);
+}
+
+.userItem:hover{
+  background:rgba(79,70,229,.2);
+}
+
+.avatar{
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  background:#334155;
+}
+
+/* ======================
+   CHAT AREA
+====================== */
+.chat{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  background:var(--bg-chat);
+}
+
+.chatHeader{
+  padding:18px;
+  border-bottom:1px solid var(--border-soft);
+  font-size:18px;
+  color:white;
+}
+
+.messages{
+  flex:1;
+  padding:20px;
+  overflow:auto;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+
+.message{
+  max-width:60%;
+  padding:14px 18px;
+  border-radius:14px;
+  background:var(--bg-card);
+  color:var(--text-main);
+}
+
+.message.mine{
+  margin-left:auto;
+  background:linear-gradient(135deg,#4f46e5,#6366f1);
+  color:white;
+}
+
+.msgUser{
+  font-size:12px;
+  font-weight:700;
+  margin-bottom:6px;
+  display:block;
+  color:var(--text-muted);
+}
+
+.input{
+  display:flex;
+  gap:12px;
+  padding:16px;
+  border-top:1px solid var(--border-soft);
+}
+
+.chatInput{
+  flex:1;
+  padding:12px;
+  border-radius:12px;
+  border:none;
+  background:#020617;
+  color:white;
+}
+
+.sendBtn{
+  width:46px;
+  height:46px;
+  border-radius:50%;
+  border:none;
+  background:#4f46e5;
+  color:white;
+  font-size:18px;
+  cursor:pointer;
+}
+
+/* ======================
+   PROFILE TAB
+====================== */
+.profileTab{
+  display:none;
+  flex:1;
+  background:var(--bg-chat);
+  justify-content:center;
+  align-items:center;
+}
+
+.profileCard{
+  width:380px;
+  background:var(--bg-card);
+  border-radius:18px;
+  padding:26px;
+  color:var(--text-main);
+}
+
+.profileAvatar{
+  width:100px;
+  height:100px;
+  border-radius:50%;
+  object-fit:cover;
+  display:block;
+  margin:0 auto 10px;
+}
+
+.status{
+  text-align:center;
+  font-size:12px;
+  color:#22c55e;
+  margin-bottom:20px;
+}
+
+.profileRow{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:12px 0;
+  border-bottom:1px solid var(--border-soft);
+}
+
+.profileRow label{
+  font-size:12px;
+  color:var(--text-muted);
+}
+
+.profileRow span{
+  display:block;
+  font-size:14px;
+  margin-top:4px;
+}
+
+.actions{
+  display:flex;
+  gap:8px;
+}
+
+.actions button{
+  border:none;
+  background:#334155;
+  color:white;
+  border-radius:8px;
+  padding:6px 8px;
+  cursor:pointer;
+}
+
+.actions button:hover{
+  background:#4f46e5;
+}
+
+/* ======================
+   CONTEXT MENU
+====================== */
+.contextMenu{
+  position:absolute;
+  background:#020617;
+  border-radius:10px;
+  box-shadow:0 10px 30px rgba(0,0,0,.5);
+  display:none;
+  z-index:9999;
+  overflow:hidden;
+}
+
+.contextMenu div{
+  padding:12px 16px;
+  cursor:pointer;
+  color:white;
+  font-size:14px;
+}
+
+.contextMenu div:hover{
+  background:#4f46e5;
+}
+
+
+/* ======================  
+   STICKER MODAL FIXED
+====================== */
+/* ======================  
+   STICKER MODAL
+====================== */
+
+/* ======================  
+   STICKER MODAL
+====================== */
+
+#stickerModal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0,0,0,0.75);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 999999;
+}
+
+#stickerModal.active {
+  display: flex;
+}
+
+#stickerModal .modal-content {
+  width: 420px;
+  max-height: 80vh;
+  background: var(--bg-card);
+  border-radius: 20px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  animation: popIn .25s ease;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: white;
+}
+
+.closeBtn {
+  cursor: pointer;
+  font-size: 20px;
+}
+
+#stikershow {
+  margin-top: 15px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  overflow-y: auto;
+}
+
+#stikershow img {
+  width: 100%;
+  aspect-ratio: 1/1;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #0f172a;
+  cursor: pointer;
+  transition: transform .2s;
+}
+
+#stikershow img:hover {
+  transform: scale(1.1);
+}
+
+@keyframes popIn {
+  from { transform: scale(.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+/* ======================
+   LIGHT MODE
+====================== */
+body.light .chat,
+body.light .sidebar{
+  background:#f1f5f9;
+}
+
+body.light .message{
+  background:#e5e7eb;
+  color:#020617;
+}
+
+body.light .profileCard{
+  background:white;
+  color:#020617;
+}
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+</head>
+
+<body>
+
+<div class="app">
+
+  <!-- ICON BAR -->
+  <div class="iconBar">
+    <div class="icon active" onclick="showTab('private',this)">💬</div>
+    <div class="icon" onclick="showTab('global',this)">🌐</div>
+    <div class="icon" onclick="showTab('story',this)">📸</div>
+    <div class="icon" onclick="showTab('profile',this)">👤</div>
+    <div class="icon" onclick="showTab('requests',this)"> 🔔</div>
+    <div class="icon" onclick="toggleTheme()">🌗</div>
+    <div class="icon" onclick="logout()">🚪</div>
+  </div>
+
+  <!-- USER LIST -->
+  <div class="sidebar">
+    <div class="search">
+      <input placeholder="Search..." />
+    </div>
+    <div id="userList" class="userList"></div>
+    
+
+  </div>
+
+  <!-- CHAT -->
+  <div class="chat">
+
+    <div class="chatHeader">
+      <span id="chatTitle">Private Chat</span> —
+      <span id="selectedUser">Select a user</span>
+    </div>
+<div id="userContextMenu" class="contextMenu">
+  <div onclick="addContact()">➕ request Contact</div>
+  <div onclick="deleteContact()">❌ Delete Contact</div>
+  <div onclick="closefriend()">Close Friend</div>
+</div>
+
+    <div id="privateMessages" class="messages"></div>
+    <div id="globalTab" class="messages" style="display:none"></div>
+    <div id="storyTab" style="display:none;padding:20px;color:white">
+      <div style="margin-bottom:16px;display:flex;gap:10px">
+       <input type="file" id="storyFile" accept="image/*,video/*" />
+        <button onclick="postStory()" style="
+          padding:10px 16px;
+          border:none;
+          border-radius:10px;
+          background:#4f46e5;
+          color:white;
+          cursor:pointer">
+          Post Story
+        </button>
+        <button style="
+          padding:10px 16px;
+          border:none;
+          border-radius:10px;
+          background:#4f46e5;
+          color:white;
+          cursor:pointer" onclick="sendPrivateStroy()">Private Storys</button>
+          <button style="padding:10px 16px;
+          border:none;
+          border-radius:10px;
+          background:#4f46e5;
+          color:white;
+          cursor:pointer" onclick="showCloseFriends()">Show Close Friends</button>
+      </div>
+      <img id="storyPreview"
+     style="
+       display:none;
+       width:90px;
+       height:140px;
+       object-fit:cover;
+       border-radius:14px;
+       border:2px solid #4f46e5;" />
+
+      <div id="storyContainer" style="display:flex;gap:12px"></div>
+    
+         <img id="priavtestoryPreview"
+         style="
+       display:none;
+       width:90px;
+       height:140px;
+       object-fit:cover;
+       border-radius:14px;
+       border:2px solid #4f46e5;" />
+
+       </div>
+    
+     <div id="profileTab" class="profileTab">
+      <div class="profileCard">
+        <img id="profileImage" class="profileAvatar" />
+        <h3 id="profileUsername"></h3>
+        <p class="status">● Online</p>
+        <button style="padding:10px 16px;
+          border:none;
+          border-radius:10px;
+          background:#4f46e5;
+          color:white;
+          cursor:pointer" onclick="uploadprofile()">Upload Profile Picture</button>
+
+        <div class="profileRow">
+          <div>
+            <label>Name</label>
+            <span id="profileDisplayName"></span>
+          </div>
+          <div class="actions">
+            <button onclick="updateField('name')">✏️</button>
+            <button onclick="deleteField('name')">🗑</button>
+          </div>
+        </div>
+
+        <div class="profileRow">
+          <div>
+            <label>Email</label>
+            <span id="profileEmail"></span>
+          </div>
+          <div class="actions">
+            <button onclick="updateField('email')">✏️</button>
+            <button onclick="deleteField('email')">🗑</button>
+          </div>
+        </div>
+
+        <div class="profileRow">
+          <div>
+            <label>Mobile</label>
+            <span id="profileMobile"></span>
+          </div>
+          <div class="actions">
+            <button onclick="updateField('mobile')">✏️</button>
+            <button onclick="deleteField('mobile')">🗑</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+<div id="privateInputBox" class="input">
+    <input id="privateInput" class="chatInput" placeholder="Message..." />
+    
+    <button onclick="openModal()" class="sendBtn" style="background: #334155;">😊</button>
+    <button class="sendBtn" onclick="sendPrivateMessage()">➤</button>
+  
+</div>
+
+    <!-- STICKER MODAL -->
+   <div id="stickerModal">
+   <div class="modal-content">
+       <div class="modal-header">
+        <h2>Select Sticker</h2>
+        <span class="closeBtn" onclick="closeModal()">✕</span>
+       </div>
+
+    <div id="stikershow" style="min-height:150px;"></div>
+  </div>
+</div>
+
+    <div id="globalInputBox" class="input" style="display:none">
+      <input id="globalInput" class="chatInput" placeholder="Global message..." />
+      <button class="sendBtn" onclick="sendGlobalMessage()">➤</button>
+    </div>
+
+  </div>
+</div>
+<div id="requestTab" class="requestTab">
+
+</div>
+<script>
+/* =====================
+   AUTH
+===================== */
+// function showButton() {
+ 
+//    function onmodel(){
+//       fetch('/api/stiker/get?username=' + encodeURIComponent(username))
+//     .then(res => res.json())
+//     .then(data => {
+//       if (!data.success) return;
+
+        
+
+//       const stikerButton = document.getElementById("stikerButton");
+//     })
+//     .catch(err => console.error(err));
+// }
+//    }
+
+const username =
+  localStorage.getItem("username") ||
+  localStorage.getItem("Username") ||
+  localStorage.getItem("displayName");
+
+if (!username) {
+  alert("Login required");
+  location.href = "login.html";
+}
+
+document.getElementById("profileUsername").innerText = username;
+
+/* =====================
+   GLOBAL STATE
+===================== */
+let selectedUser = null;
+let rightClickedUser = null;
+let onlineUsers = [];
+let dbContacts = [];
+let privateStories = [];
+
+
+const contextMenu = document.getElementById("userContextMenu");
+
+/* =====================
+   SIGNALR
+===================== */
+const connection = new signalR.HubConnectionBuilder()
+  .withUrl("/chat")
+  .withAutomaticReconnect()
+  .build();
+
+/* 🔹 ONLINE USERS FROM CHAT HUB */
+connection.on("UserList", users => {
+  onlineUsers = users || [];
+  renderUserList();
+});
+
+/* =====================
+   LOAD CONTACTS FROM DB
+===================== */
+function loadContacts() {
+  fetch("/api/Contact/getContacts?ownerUsername=" + encodeURIComponent(username))
+    .then(r => r.json())
+    .then(res => {
+      if (!res.success) return;
+      dbContacts = res.contacts || [];
+      renderUserList();
+    });
+}
+
+
+/* =====================
+   MERGED RENDER (DB + SIGNALR)
+===================== */
+function renderUserList() {
+  const list = document.getElementById("userList");
+  list.innerHTML = "";
+
+  // 1️⃣ Merge users (contacts + online)
+  const mergedUsers = [...new Set([...dbContacts, ...onlineUsers])];
+
+  mergedUsers.forEach(u => {
+    if (u === username) return;
+
+    const isOnline = onlineUsers.includes(u);
+    const isContact = dbContacts.includes(u);
+
+    const el = document.createElement("div");
+    el.className = "userItem";
+    el.innerHTML = `
+      <div class="avatar"></div>
+      <div>
+        ${u}
+        <div style="font-size:11px;color:${isOnline ? '#22c55e' : '#9ca3af'}">
+          ● ${isOnline ? "Online" : "Offline"}
+          ${isContact ? "" : " • Not in contacts"}
+        </div>
+      </div>
+    `;
+
+      el.onclick = () => {
+  selectedUser = u;
+  document.getElementById("selectedUser").innerText = u;
+  showmsg(); // ✅ LOAD CHAT HISTORY
+};
+
+
+    el.oncontextmenu = e => {
+      e.preventDefault();
+      rightClickedUser = u;
+      contextMenu.style.display = "block";
+      contextMenu.style.left = e.pageX + "px";
+      contextMenu.style.top  = e.pageY + "px";
+    };
+
+    list.appendChild(el);
+  });
+}
+function sendPrivateStroy() {
+  connection.invoke("SendPrivateStory", username)
+    .catch(err => console.error("Error sending private story:", err));
+}
+
+/* =====================
+   HIDE CONTEXT MENU
+===================== */
+document.addEventListener("click", e => {
+  if (!contextMenu.contains(e.target)) {
+    contextMenu.style.display = "none";
+  }
+});
+function showmsg() {
+  if (!selectedUser) return;
+
+  fetch(`/api/Message/get/${encodeURIComponent(username)}/${encodeURIComponent(selectedUser)}`)
+    .then(res => res.json())
+    .then(data => {
+      if (!data.success) return;
+
+      const privateMessages = document.getElementById("privateMessages");
+      privateMessages.innerHTML = "";
+
+      data.messages.forEach(m => {
+        const d = document.createElement("div");
+        d.className = "message" + (m.fromUser === username ? " mine" : "");
+        d.innerHTML = `
+          <span class="msgUser">${m.fromUser}</span>
+          ${m.content}
+        `;
+        privateMessages.appendChild(d);
+      });
+
+      privateMessages.scrollTop = privateMessages.scrollHeight;
+    })
+    .catch(console.error);
+}
+
+
+
+
+/* =====================
+   CHAT EVENTS (UNCHANGED)
+===================== */
+connection.on("ReceivePrivateMessage", (from, to, msg) => {
+  if (from !== selectedUser && from !== username) return;
+
+  const box = document.getElementById("privateMessages");
+  const d = document.createElement("div");
+  d.className = "message" + (from === username ? " mine" : "");
+  d.innerHTML = `<span class="msgUser">${from}</span>${msg}`;
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+});
+
+connection.on("ReceiveGlobalMessage", (from, msg) => {
+  const box = document.getElementById("globalTab");
+  const d = document.createElement("div");
+  d.className = "message" + (from === username ? " mine" : "");
+  d.innerHTML = `<span class="msgUser">${from}</span>${msg}`;
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+});
+
+/* =====================
+   SEND MESSAGE
+===================== */
+function sendPrivateMessage() {
+  if (!selectedUser) return alert("Select a user");
+  const msg = privateInput.value.trim();
+  if (!msg) return;
+
+  connection.invoke("SendPrivateMessage", username, selectedUser, msg);
+  privateInput.value = "";
+}
+
+function sendGlobalMessage() {
+  const msg = globalInput.value.trim();
+  if (!msg) return;
+
+  connection.invoke("SendGlobalMessage", username, msg);
+  globalInput.value = "";
+}
+
+/* =====================
+   STARTUP
+===================== */
+loadContacts();
+
+connection.on("StoryList", stories => {
+
+  const container = document.getElementById("storyContainer");
+  container.innerHTML = "";
+
+  stories.forEach(s => {
+
+    const card = document.createElement("div");
+    card.style = `
+      position:relative;
+      width:80px;
+      height:130px;
+      border-radius:14px;
+      overflow:hidden;
+      cursor:pointer;
+      border:2px solid #4f46e5;
+    `;
+
+    const img = document.createElement("img");
+    img.src = s.imageUrl;
+    img.style = `
+      width:100%;
+      height:100%;
+      object-fit:cover;
+    `;
+
+    const label = document.createElement("div");
+    label.innerText = s.user;
+    label.style = `
+      position:absolute;
+      bottom:0;
+      width:100%;
+      background:linear-gradient(transparent,rgba(0,0,0,.8));
+      color:white;
+      font-size:11px;
+      text-align:center;
+      padding:4px;
+    `;
+
+    card.onclick = () => viewStory(s.imageUrl, s.user);
+
+    card.appendChild(img);
+    card.appendChild(label);
+
+    container.appendChild(card);
+  });
+
+});
+
+
+const storyFileInput = document.getElementById("storyFile");
+const storyPreview = document.getElementById("storyPreview");
+
+storyFileInput.addEventListener("change", () => {
+  const file = storyFileInput.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) {
+  alert("Only image or video files allowed");
+  storyFileInput.value = "";
+  return;
+}
+
+  if (file.size > 10 * 1024 * 1024) {
+    alert("Story file must be under 10MB");
+    storyFileInput.value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+
+reader.onload = e => {
+
+  if(file.type.startsWith("video/")){
+      storyPreview.outerHTML =
+        `<video id="storyPreview" src="${e.target.result}"
+         style="width:90px;height:140px;border-radius:14px"
+         autoplay muted></video>`;
+  }
+  else{
+      storyPreview.src = e.target.result;
+      storyPreview.style.display = "block";
+  }
+
+};
+
+reader.readAsDataURL(file);
+});
+
+function postStory() {
+  const file = storyFileInput.files[0];
+  if (!file) return alert("Select an image");
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    connection.invoke("UploadStory", username, reader.result)
+      .then(() => {
+        storyFileInput.value = "";
+        storyPreview.style.display = "none";
+      });
+  };
+  reader.readAsDataURL(file);
+}
+
+function viewStory(src, user) {
+  const overlay = document.createElement("div");
+  overlay.style = `
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.9);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index:99999;
+  `;
+
+  const img = document.createElement("img");
+  img.src = src;
+  img.style = `
+    max-width:90%;
+    max-height:90%;
+    border-radius:18px;
+  `;
+
+  overlay.onclick = () => overlay.remove();
+
+  overlay.appendChild(img);
+  document.body.appendChild(overlay);
+}
+
+connection.start()
+  .then(() => connection.invoke("Login", username))
+  .catch(console.error);
+
+/* =====================
+   CONTACT API (UNCHANGED)
+===================== */
+function addContact() {
+  if (!rightClickedUser) return;
+
+  fetch("/api/Contact/add", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      ownerUsername: username,
+      contactUsername: rightClickedUser
+    })
+  })
+  .then(r => r.json())
+  .then(res => {
+    if (res.success) loadContacts();
+   alert(res.success ? "Contact added" : "Failed");
+  });
+
+  contextMenu.style.display = "none";
+}
+// function addContact() {
+//   if (!rightClickedUser) return;
+
+//   fetch("/api/User_requestcs/add", {
+//     method: "POST",
+//     headers: { "Content-Type": "application/json" },
+//     body: JSON.stringify({
+//       ownerUsername: username,
+//       contactUsername: rightClickedUser
+//     })
+//   })
+//   .then(r => r.json())
+//   .then(res => {
+//     if (res.success) loadContacts();
+//    alert(res.success ? "Send Request" : "Failed");
+//   });
+
+//   contextMenu.style.display = "none";
+// }
+function deleteContact() {
+  if (!rightClickedUser) return;
+  if (!confirm("Remove contact?")) return;
+
+  fetch("/api/Contact/delete", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      ownerUsername: username,
+      contactUsername: rightClickedUser
+    })
+  })
+  .then(r => r.json())
+  .then(res => {
+    if (res.success) loadContacts();
+   // alert(res.success ? "Contact removed" : "Failed");
+  });
+
+  contextMenu.style.display = "none";
+}
+function profileUsername() {
+  fetch('/api/Profile/get?username=' + encodeURIComponent(username))
+    .then(res => res.json())
+    .then(data => {
+      if (!data.success) return;
+
+      document.getElementById("profileDisplayName").innerText =
+        data.displayName || "";
+
+      document.getElementById("profileEmail").innerText =
+        data.email || "";
+
+      document.getElementById("profileMobile").innerText =
+        data.mobileNo || "";
+
+      const profileImage = document.getElementById("profileImage");
+
+      // ✅ FIXED IMAGE HANDLING
+      if (data.imageBase64 && data.imageBase64.startsWith("data:image")) {
+        profileImage.src = data.imageBase64;   // ✅ DIRECT USE
+      } else {
+        profileImage.src = "https://via.placeholder.com/100";
+      }
+    })
+    .catch(err => console.error(err));
+}
+
+function updateField(field) {
+  const newValue = prompt(`Enter new ${field}:`);
+  if (!newValue) return;
+
+  fetch('/api/User/update', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      username: username,
+      field: field,
+      value: newValue
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.success) {
+      profileUsername();
+      alert(`${field} updated`);
+    } else {
+      alert(`Failed to update ${field}`);
+    }
+  });
+}
+function deleteField(field) {
+  if (!confirm(`Delete ${field}?`)) return;
+
+  fetch('/api/User/delete', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      username: username,
+      field: field
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.success) {
+      profileUsername();
+      alert(`${field} deleted`);
+    } else {
+      alert(`Failed to delete ${field}`);
+    }
+  });
+}
+function showTab(tab, el) {
+  privateMessages.style.display = tab === "private" ? "flex" : "none";
+  globalTab.style.display   = tab === "global"  ? "flex" : "none";
+  storyTab.style.display    = tab === "story"   ? "block" : "none";
+  profileTab.style.display  = tab === "profile" ? "flex" : "none";
+
+  privateInputBox.style.display = tab === "private" ? "flex" : "none";
+  globalInputBox.style.display  = tab === "global"  ? "flex" : "none";
+
+  chatTitle.innerText =
+    tab === "private" ? "Private Chat" :
+    tab === "global"  ? "Global Chat" :
+    tab === "story"   ? "Stories" :
+    "Profile";
+
+  document.querySelectorAll(".icon").forEach(i => i.classList.remove("active"));
+  el.classList.add("active");
+
+  if (tab === "profile") profileUsername();
+  if (tab === "story") connection.invoke("GetStories");
+  if (tab !== "story") {
+  storyPreview.style.display = "none";
+  storyFileInput.value = "";
+}
+
+}
+
+
+function openModal() {
+  document.getElementById("stickerModal").classList.add("active");
+  showStikers();
+}
+
+function closeModal() {
+  document.getElementById("stickerModal").classList.remove("active");
+}
+
+function showStikers() {
+    fetch('/api/stiker/get/' + encodeURIComponent(username) + '/any')
+        .then(res => res.json())
+        .then(data => {
+
+            console.log(data); // debug
+
+            if (!data.success || !data.stikers) return;
+
+            const box = document.getElementById("stikershow");
+            box.innerHTML = "";
+            box.style.display = "flex";
+            box.style.flexWrap = "wrap";
+            box.style.gap = "10px";
+
+            data.stikers.forEach(s => {
+
+                if (!s.imageBase64) return;
+
+                let rawData = s.imageBase64.trim().replace(/\s/g, '');
+
+              let finalSrc = rawData.startsWith("data:image")
+                ? rawData : "data:image/svg+xml;base64," + rawData;
+                const img = document.createElement("img");
+                img.src = finalSrc;
+
+                // 🔥 FORCE SIZE
+                img.style.width = "100px";
+                img.style.height = "100px";
+                img.style.objectFit = "contain";
+                img.style.border = "1px solid #ccc";
+                img.style.cursor = "pointer";
+                img.style.background = "#fff";
+
+                img.onclick = () => {
+                    sendSticker(finalSrc);
+                    closeModal();
+                };
+
+                img.onerror = () => {
+                    console.log("Image load failed");
+                    img.remove();
+                };
+
+                box.appendChild(img);
+            });
+        })
+        .catch(err => console.error(err));
+}
+function sendSticker(imageBase64) {
+    if (!selectedUser) return alert("Select a user");
+
+    // इमेज नीट दिसण्यासाठी style ॲड करा
+    const msg = `<img src="${imageBase64}" style="width:120px; height:auto; border-radius:10px; display:block;"/>`;
+
+    connection.invoke("SendPrivateMessage", username, selectedUser, msg)
+        .catch(err => console.error("Error sending sticker:", err));
+}
+
+function getrequests() {
+  fetch('/api/User_requestcs/getRequests?ownerUsername=' + encodeURIComponent(username))
+    .then(res => res.json())
+    .then(data => {
+      if (!data.success) return;
+
+      const requestTab = document.getElementById("requestTab");
+      requestTab.innerHTML = "";
+
+      data.requests.forEach(r => {
+        const div = document.createElement("div");
+        div.style = `
+          padding:12px;
+          border-bottom:1px solid var(--border-soft);
+          color:var(--text-main);
+        `;
+        div.innerHTML = `
+          <strong>${r.contactUsername}</strong>
+          <div style="margin-top:8px;">
+            <button onclick="respondRequest('${r.contactUsername}', true)" style="
+              padding:6px 12px;
+              border:none;
+              border-radius:8px;
+              background:#4f46e5;
+              color:white;
+              cursor:pointer;
+              margin-right:8px;">
+              Accept
+            </button>
+            <button onclick="respondRequest('${r.contactUsername}', false)" style="
+              padding:6px 12px;
+              border:none;
+              border-radius:8px;
+              background:#ef4444;
+              color:white;
+              cursor:pointer;">
+              Decline
+            </button>
+          </div>
+        `;
+        requestTab.appendChild(div);
+      });
+    });
+} 
+
+// function respondRequest(contactUsername, accept) {
+//   fetch('/api/User_requestcs/respond', {
+//     method: 'POST',
+//     headers: {'Content-Type':'application/json'},
+//     body: JSON.stringify({
+//       ownerUsername: username,
+//       contactUsername: contactUsername,
+//       accept: accept
+//     })
+//   })
+//   .then(res => res.json())
+//   .then(data => {
+//     if (data.success) {
+//       alert(accept ? "Request accepted" : "Request declined");
+//       getrequests();
+//       loadContacts();
+//     } else {
+//       alert("Failed to respond to request");
+//     }
+//   });
+
+// }
+
+function uploadprofile() {
+  const fileInput = document.createElement("input");
+  fileInput.type = "file";
+  fileInput.accept = "image/*";
+
+  fileInput.onchange = () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      alert("Only image files are allowed");
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      alert("Profile picture must be under 2MB");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = e => {
+      fetch('/api/Profile/uploadProfileImage', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+          username: username,
+          imageBase64: e.target.result
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          profileUsername();
+          alert("Profile picture updated");
+        } else {
+          alert("Failed to update profile picture");
+        }
+      });
+    };
+    reader.readAsDataURL(file);
+  };
+
+  fileInput.click();
+}
+function closefriend() {
+  if (!rightClickedUser) return;
+
+  connection.invoke("AddCloseFriend", username, rightClickedUser)
+    .then(() => alert("Marked as Close Friend"))
+    .catch(console.error);
+
+  contextMenu.style.display = "none";
+}
+function sendPrivateStroy() {
+  const file = storyFileInput.files[0];
+  if (!file) return alert("Select image");
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    connection.invoke("UploadPrivateStory", username, reader.result)
+      .then(() => {
+        storyFileInput.value = "";
+        storyPreview.style.display = "none";
+        alert("Private Story Sent");
+      });
+  };
+  reader.readAsDataURL(file);
+}
+connection.on("ReceivePrivateStory", story => {
+  const container = document.getElementById("storyContainer");
+
+  const img = document.createElement("img");
+  img.src = story.imageUrl;
+  img.style.width = "70px";
+  img.style.height = "110px";
+  img.style.objectFit = "cover";
+  img.style.borderRadius = "14px";
+  img.style.border = "2px solid hotpink";
+
+  img.onclick = () => viewStory(story.imageUrl, story.user);
+
+  container.appendChild(img);
+});
+
+
+function showCloseFriends() {
+  const closeFriends = Object.keys(privateStories).filter(u => privateStories[u]);
+  if (closeFriends.length === 0) return alert("No close friends marked");
+
+  const list = closeFriends.join("\n");
+  alert("Close Friends:\n" + list);
+}
+
+function viewStory(src, user) {
+
+  const overlay = document.createElement("div");
+  overlay.style = `
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.95);
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    z-index:99999;
+  `;
+
+  const topBar = document.createElement("div");
+  topBar.innerText = user + " • Story";
+  topBar.style = `
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    padding:14px 20px;
+    color:white;
+    font-weight:bold;
+    font-size:16px;
+    background:linear-gradient(rgba(0,0,0,.7),transparent);
+  `;
+
+  let media;
+
+  // 🔥 VIDEO SUPPORT
+  if(src.includes("video")){
+      media = document.createElement("video");
+      media.src = src;
+      media.controls = true;
+      media.autoplay = true;
+      media.style.maxWidth="90%";
+      media.style.maxHeight="90%";
+  }
+  else{
+      media = document.createElement("img");
+      media.src = src;
+      media.style.maxWidth="90%";
+      media.style.maxHeight="90%";
+      media.style.borderRadius="18px";
+  }
+
+  overlay.onclick = () => overlay.remove();
+
+  overlay.appendChild(topBar);
+  overlay.appendChild(media);
+
+  document.body.appendChild(overlay);
+}
+/* =====================
+   THEME
+===================== */
+function toggleTheme() {
+  document.body.classList.toggle("light");
+}
+function logout() {
+  if (!confirm("Logout?")) return;
+  localStorage.clear();
+  location.href = "login.html";
+}
+</script>
+
+
+</body>
+</html>

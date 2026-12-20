@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>OTP Verification</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+  --primary:#4f46e5;
+  --bg-main:#0f172a;
+  --bg-card:#020617;
+  --text-main:#e5e7eb;
+  --text-muted:#9ca3af;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Segoe UI,Arial;
+}
+
+body{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(135deg,#020617,#0f172a);
+}
+
+.card{
+  width:340px;
+  background:var(--bg-card);
+  padding:32px 26px;
+  border-radius:18px;
+  box-shadow:0 30px 80px rgba(0,0,0,.7);
+  text-align:center;
+  animation:fadeIn .6s ease;
+}
+
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(25px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.logo{
+  width:64px;
+  height:64px;
+  border-radius:18px;
+  background:linear-gradient(135deg,#4f46e5,#6366f1);
+  margin:0 auto 18px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:28px;
+  color:white;
+}
+
+h2{
+  color:white;
+  margin-bottom:14px;
+}
+
+input{
+  width:100%;
+  padding:13px;
+  margin:10px 0;
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,.1);
+  background:#020617;
+  color:white;
+  font-size:15px;
+}
+
+input::placeholder{
+  color:var(--text-muted);
+}
+
+button{
+  width:100%;
+  padding:13px;
+  margin-top:12px;
+  border:none;
+  border-radius:12px;
+  background:linear-gradient(135deg,#4f46e5,#6366f1);
+  color:white;
+  font-size:16px;
+  font-weight:600;
+  cursor:pointer;
+}
+
+button:hover{
+  opacity:.9;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+  <div class="logo">🔐</div>
+
+  <h2>Verify Mobile</h2>
+
+  <input id="mobile_no" placeholder="Enter Mobile Number">
+  <button id="send">Send OTP</button>
+
+  <h2 style="margin-top:22px">Verify OTP</h2>
+
+  <input id="otp" placeholder="Enter OTP">
+  <button id="verify">Verify</button>
+
+</div>
+
+
+    <script>
+        const API = "http://aniketkoli-001-site1.qtempurl.com"; // change if needed
+
+        document.getElementById("send").onclick = async () => {
+            const mobile = document.getElementById("mobile_no").value.trim();
+
+            if (!mobile) {
+                alert("Enter mobile number");
+                return;
+            }
+
+            const res = await fetch(`${API}/api/Otp/send`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ mobile: mobile })
+            });
+
+            if (!res.ok) {
+                alert("OTP send failed");
+                return;
+            }
+
+            const data = await res.json();
+            alert("OTP Sent: " + data.otp); // ✅ WILL SHOW NOW
+        };
+
+        document.getElementById("verify").onclick = async () => {
+            const mobile = document.getElementById("mobile_no").value.trim();
+            const otp = document.getElementById("otp").value.trim();
+
+            if (!otp) {
+                alert("Enter OTP");
+                return;
+            }
+
+            const res = await fetch(`${API}/api/Otp/verify`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ mobile: mobile, otp: otp })
+            });
+
+            if (!res.ok) {
+                alert("Verify request failed");
+                return;
+            }
+
+            const data = await res.json();
+
+            if (data.verified) {
+                alert("OTP Verified ✅");
+                window.location.href = "login.html";
+                localStorage.setItem("mobile_no", mobile);
+            } else {
+                alert("Invalid OTP ❌");
+            }
+        };
+    </script>
+
+
+</body>
+</html>

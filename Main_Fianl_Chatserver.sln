@@ -1,0 +1,30 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Main_Fianl_Chatclient", "Main_Fianl_Chatclient\Main_Fianl_Chatclient.csproj", "{17BA1407-C091-6016-9CD0-2B5569FEB0E5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Main_Fianl_Chatserver", "Main_Fianl_Chatserver\Main_Fianl_Chatserver.csproj", "{792EEBFA-344E-CA6D-85A3-3AEFFAC4B2C8}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{17BA1407-C091-6016-9CD0-2B5569FEB0E5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{17BA1407-C091-6016-9CD0-2B5569FEB0E5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{17BA1407-C091-6016-9CD0-2B5569FEB0E5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{17BA1407-C091-6016-9CD0-2B5569FEB0E5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{792EEBFA-344E-CA6D-85A3-3AEFFAC4B2C8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{792EEBFA-344E-CA6D-85A3-3AEFFAC4B2C8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{792EEBFA-344E-CA6D-85A3-3AEFFAC4B2C8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{792EEBFA-344E-CA6D-85A3-3AEFFAC4B2C8}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {C18C8048-76F1-4B72-BC91-54DA0B796D99}
+	EndGlobalSection
+EndGlobal

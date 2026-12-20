@@ -1,0 +1,3 @@
+﻿<Project>
+  <Import Project="..\buildMultiTargeting\Main_Fianl_Chatserver.props" />
+</Project>

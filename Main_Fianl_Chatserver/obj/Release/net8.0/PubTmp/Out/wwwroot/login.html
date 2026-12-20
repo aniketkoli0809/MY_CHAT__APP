@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login</title>
+
+<style>
+:root{
+  --primary:#4f46e5;
+  --bg-main:#0f172a;
+  --bg-card:#020617;
+  --text-main:#e5e7eb;
+  --text-muted:#9ca3af;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:"Segoe UI",Arial,sans-serif;
+}
+
+body{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(135deg,#020617,#0f172a);
+}
+
+/* LOGIN CARD */
+.container{
+  width:360px;
+  background:var(--bg-card);
+  padding:34px 26px;
+  border-radius:18px;
+  box-shadow:0 30px 80px rgba(0,0,0,.7);
+  animation:fadeIn .6s ease;
+}
+
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(25px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+h2{
+  text-align:center;
+  margin-bottom:24px;
+  color:white;
+  font-weight:700;
+}
+
+/* INPUT */
+.input-group{
+  margin-bottom:16px;
+}
+
+input{
+  width:100%;
+  padding:13px 14px;
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,.1);
+  background:#020617;
+  color:white;
+  font-size:15px;
+  outline:none;
+  transition:.3s;
+}
+
+input::placeholder{
+  color:var(--text-muted);
+}
+
+input:focus{
+  border-color:var(--primary);
+  box-shadow:0 0 0 2px rgba(79,70,229,.25);
+}
+
+/* BUTTON */
+button{
+  width:100%;
+  padding:13px;
+  margin-top:10px;
+  background:linear-gradient(135deg,#4f46e5,#6366f1);
+  border:none;
+  border-radius:12px;
+  color:white;
+  font-size:16px;
+  cursor:pointer;
+  font-weight:600;
+  transition:.3s;
+}
+
+button:hover{
+  opacity:.9;
+  transform:translateY(-1px);
+}
+
+/* LINK */
+.link{
+  display:block;
+  margin-top:18px;
+  text-align:center;
+  text-decoration:none;
+  color:#a5b4fc;
+  font-weight:600;
+}
+
+.link:hover{
+  text-decoration:underline;
+}
+
+/* BRAND ICON */
+.logo{
+  width:64px;
+  height:64px;
+  border-radius:18px;
+  background:linear-gradient(135deg,#4f46e5,#6366f1);
+  margin:0 auto 18px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:28px;
+  color:white;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="logo">💬</div>
+
+  <h2>Welcome Back</h2>
+
+  <div class="input-group">
+    <input type="text" id="username" placeholder="Username">
+  </div>
+
+  <div class="input-group">
+    <input type="password" id="password" placeholder="Password">
+  </div>
+
+  <button onclick="login()">Login</button>
+
+  <a href="signup.html" class="link">Create a new account</a>
+
+</div>
+
+<script>
+function login(){
+  const u=document.getElementById("username").value;
+  if(!u) return alert("Enter username");
+  localStorage.setItem("username",u);
+  location.href="index.html";
+}
+</script>
+
+</body>
+</html>
+
+<!-- <script>
+async function login() {
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value.trim();
+
+    if (!username || !password) {
+        alert("Enter username and password");
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/Signups/Login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                Username: username,
+                Password: password
+            })
+        });
+
+        let result;
+        try {
+            result = await response.json();
+        } catch {
+            alert("Invalid server response");
+            return;
+        }
+
+       
+          
+
+        alert(result.message);
+      //  if(result.BadRequest.redirect)
+      //  {
+      //     window.location.href = result.BadRequest.redirect;
+      //     return;
+      //  }
+         if (!response.ok) {
+            alert(result.message || "Login failed");
+            }
+
+            if (result.redirect) {
+                window.location.href = result.redirect;
+            }
+      
+        
+        if (result.redirect) {
+            localStorage.setItem("username", username);
+            window.location.href = result.redirect;
+        }
+
+    } catch (err) {
+        console.error(err);
+        alert("Server error");
+    }
+}
+</script>
+ -->
+
+<script>
+async function login() {
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value.trim();
+
+    if (!username || !password) {
+        alert("Enter username and password");
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/Signups/Login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                Username: username,
+                Password: password
+            })
+        });
+
+        const result = await response.json();
+
+        alert(result.message);
+
+        if (result.redirect) {
+            localStorage.setItem("username", username);
+            window.location.href = result.redirect;
+        }
+
+    } catch (err) {
+        console.error(err);
+        alert("Server error");
+    }
+}
+</script>
+
+</body>
+</html>

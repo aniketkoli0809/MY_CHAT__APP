@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile</title>
+
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --bg-main: #0f172a;
+            --bg-card: #020617;
+            --text-main: #e5e7eb;
+            --text-muted: #9ca3af;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Segoe UI,Arial;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg,#020617,#0f172a);
+        }
+
+        .card {
+            width: 380px;
+            background: var(--bg-card);
+            padding: 34px 26px;
+            border-radius: 18px;
+            box-shadow: 0 30px 80px rgba(0,0,0,.7);
+            text-align: center;
+            animation: fadeIn .6s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(25px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: #1e293b;
+            margin: 0 auto 18px;
+            overflow: hidden;
+            border: 3px solid var(--primary);
+        }
+
+            .avatar img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+        h2 {
+            color: white;
+            margin-bottom: 18px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 13px;
+            margin: 10px 0;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,.1);
+            background: #020617;
+            color: white;
+            font-size: 15px;
+        }
+
+        input::placeholder {
+            color: var(--text-muted);
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .uploadBtn {
+            display: block;
+            margin: 12px auto;
+            color: #a5b4fc;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+            .uploadBtn:hover {
+                text-decoration: underline;
+            }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 18px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg,#4f46e5,#6366f1);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+            button:hover {
+                opacity: .9;
+            }
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+        <h2>Update Profile</h2>
+
+        <div class="avatar">
+            <img id="preview"
+     style="display:none;width:120px;height:120px;border-radius:50%;object-fit:cover" />
+
+        </div>
+
+        <label class="uploadBtn" for="photo">Change Profile Photo</label>
+        <input type="file" id="photo" accept="image/*">
+
+        <input type="text" id="name" placeholder="Enter display name">
+
+        <button onclick="saveProfile()">Save Profile</button>
+    </div>
+<script>
+/* =========================
+   AUTH
+========================= */
+const username = localStorage.getItem("username");
+let imageBase64 = "";
+
+if (!username) {
+    alert("Login required");
+    location.href = "login.html";
+}
+
+/* =========================
+   ELEMENTS
+========================= */
+const photoInput = document.getElementById("photo");
+const preview = document.getElementById("preview");
+const nameInput = document.getElementById("name");
+
+/* =========================
+   IMAGE PICK + PREVIEW
+========================= */
+photoInput.addEventListener("change", function () {
+    const file = this.files[0];
+    if (!file) return;
+
+    // ❌ Only images
+    if (!file.type.startsWith("image/")) {
+        alert("Only image files allowed");
+        this.value = "";
+        return;
+    }
+
+    // ❌ Max 2MB
+    if (file.size > 2 * 1024 * 1024) {
+        alert("Image must be under 2MB");
+        this.value = "";
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function () {
+        imageBase64 = reader.result; // ✅ Base64 with data:image/...
+        preview.src = imageBase64;
+        preview.style.display = "block";
+    };
+
+    reader.readAsDataURL(file);
+});
+
+/* =========================
+   SAVE PROFILE
+========================= */
+function saveProfile() {
+    const displayName = nameInput.value.trim();
+
+    if (!displayName) {
+        alert("Enter display name");
+        return;
+    }
+
+    fetch("/api/Profile/save", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            username: username,
+            displayName: displayName,
+            imageBase64: imageBase64 // ✅ MUST MATCH BACKEND
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            localStorage.setItem("displayName", displayName);
+            alert("Profile saved successfully ✅");
+            location.href = "index.html";
+        } else {
+            alert("Save failed ❌");
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        alert("Server error");
+    });
+}
+</script>
+
+
+
+</body>
+</html>
